@@ -1,0 +1,2 @@
+session_id,challenge_id,submitted_flag,is_correct,ip_address,user_agent,submitted_at,response_time
+08456feb-348e-4d78-9ace-5a388ee07fbb,web-basic,flag{welcome_to_ctftemp},True,119.130.152.23,"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36 Edg/139.0.0.0",1756103420,0.1571178436279297

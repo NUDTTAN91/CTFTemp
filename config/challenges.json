@@ -1,0 +1,21 @@
+{
+  "challenges": [
+    {
+      "id": "web-basic",
+      "name": "Web基础挑战",
+      "description": "一个简单的Web挑战，使用nginx容器进行基础Web服务测试",
+      "category": "Web",
+      "image": "nginx",
+      "ports": [
+        {
+          "container": 80,
+          "protocol": "tcp"
+        }
+      ],
+      "flag": "flag{welcome_to_ctftemp}",
+      "lifetime": 3600,
+      "memory_limit": "128m",
+      "cpu_limit": 0.5
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CTFTemp - CTF临时环境平台{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CTFTemp" class="nav-logo">
+                <span class="nav-title">🚩 CTFTemp</span>
+            </div>
+            <div class="nav-menu">
+                <a href="/" class="nav-link">首页</a>
+                <a href="/status" class="nav-link">状态</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 作者信息 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="author-info">
+                <div class="author-section">
+                    <h4>👨‍💻 作者信息</h4>
+                    <p class="author-name">
+                        <span class="author-label">作者:</span>
+                        <span class="author-value">tan91</span>
+                    </p>
+                </div>
+                <div class="links-section">
+                    <h4>🔗 相关链接</h4>
+                    <div class="author-links">
+                        <a href="https://github.com/NUDTTAN91" target="_blank" class="author-link github-link">
+                            <span class="link-icon">🐙</span>
+                            <span class="link-text">GitHub</span>
+                        </a>
+                        <a href="https://blog.csdn.net/ZXW_NUDT" target="_blank" class="author-link csdn-link">
+                            <span class="link-icon">📝</span>
+                            <span class="link-text">CSDN博客</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="project-info">
+                    <p class="project-desc">
+                        <span class="project-icon">🚩</span>
+                        CTFTemp - 轻量级CTF临时环境平台
+                    </p>
+                    <p class="copyright">
+                        © 2025 tan91. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

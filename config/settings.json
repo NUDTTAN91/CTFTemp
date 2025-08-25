@@ -1,0 +1,18 @@
+{
+  "app": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": false
+  },
+  "docker": {
+    "network_name": "ctftemp_network",
+    "port_range": {
+      "start": 8000,
+      "end": 9000
+    }
+  },
+  "cleanup": {
+    "interval": 300,
+    "log_retention_days": 7
+  }
+}

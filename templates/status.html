@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}系统状态 - CTFTemp{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="status-section">
+        <h1>系统状态</h1>
+        
+        <div class="status-grid">
+            <!-- 系统健康状态 -->
+            <div class="status-card">
+                <h3>系统健康</h3>
+                <div id="health-status" class="status-indicator">检查中...</div>
+                <div id="health-details" class="status-details"></div>
+            </div>
+            
+            <!-- 会话统计 -->
+            <div class="status-card">
+                <h3>会话统计</h3>
+                <div id="session-stats" class="stats-content">
+                    <div class="stat-item">
+                        <span class="stat-label">总会话数:</span>
+                        <span class="stat-value" id="total-sessions">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">活跃会话:</span>
+                        <span class="stat-value" id="active-sessions">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">运行容器:</span>
+                        <span class="stat-value" id="running-containers">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Docker统计 -->
+            <div class="status-card">
+                <h3>Docker统计</h3>
+                <div id="docker-stats" class="stats-content">
+                    <div class="stat-item">
+                        <span class="stat-label">总容器数:</span>
+                        <span class="stat-value" id="total-containers">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">运行中:</span>
+                        <span class="stat-value" id="containers-running">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CTF容器:</span>
+                        <span class="stat-value" id="ctf-containers">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 清理服务 -->
+            <div class="status-card">
+                <h3>清理服务</h3>
+                <div id="cleanup-stats" class="stats-content">
+                    <div class="stat-item">
+                        <span class="stat-label">服务状态:</span>
+                        <span class="stat-value" id="cleanup-status">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">清理间隔:</span>
+                        <span class="stat-value" id="cleanup-interval">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-actions">
+            <button id="refresh-stats" class="btn btn-primary">刷新状态</button>
+            <button id="force-cleanup" class="btn btn-warning">强制清理</button>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadStats();
+    
+    // 定期刷新
+    setInterval(loadStats, 10000);
+    
+    // 绑定事件
+    document.getElementById('refresh-stats').addEventListener('click', loadStats);
+    document.getElementById('force-cleanup').addEventListener('click', forceCleanup);
+});
+
+async function loadStats() {
+    try {
+        // 加载健康状态
+        const healthResponse = await fetch('/api/health');
+        const healthData = await healthResponse.json();
+        
+        updateHealthStatus(healthData);
+        
+        // 加载统计信息
+        const statsResponse = await fetch('/api/stats');
+        const statsData = await statsResponse.json();
+        
+        if (statsData.success) {
+            updateStats(statsData.data);
+        }
+        
+    } catch (error) {
+        console.error('加载状态失败:', error);
+        showNotification('加载状态失败', 'error');
+    }
+}
+
+function updateHealthStatus(data) {
+    const statusElement = document.getElementById('health-status');
+    const detailsElement = document.getElementById('health-details');
+    
+    if (data.success) {
+        statusElement.textContent = '健康';
+        statusElement.className = 'status-indicator healthy';
+    } else {
+        statusElement.textContent = '异常';
+        statusElement.className = 'status-indicator unhealthy';
+    }
+    
+    if (data.data) {
+        detailsElement.innerHTML = `
+            <div class="health-item ${data.data.docker ? 'healthy' : 'unhealthy'}">
+                Docker: ${data.data.docker ? '正常' : '异常'}
+            </div>
+            <div class="health-item ${data.data.data ? 'healthy' : 'unhealthy'}">
+                数据: ${data.data.data ? '正常' : '异常'}
+            </div>
+            <div class="health-item ${data.data.cleanup ? 'healthy' : 'unhealthy'}">
+                清理: ${data.data.cleanup ? '正常' : '异常'}
+            </div>
+        `;
+    }
+}
+
+function updateStats(data) {
+    // 会话统计
+    if (data.sessions) {
+        document.getElementById('total-sessions').textContent = data.sessions.total_sessions || 0;
+        document.getElementById('active-sessions').textContent = data.sessions.active_sessions || 0;
+        document.getElementById('running-containers').textContent = data.sessions.running_containers || 0;
+    }
+    
+    // Docker统计
+    if (data.docker && data.docker.system_info) {
+        document.getElementById('total-containers').textContent = data.docker.system_info.containers || 0;
+        document.getElementById('containers-running').textContent = data.docker.system_info.containers_running || 0;
+    }
+    
+    if (data.docker && data.docker.ctf_containers) {
+        document.getElementById('ctf-containers').textContent = data.docker.ctf_containers.total || 0;
+    }
+    
+    // 清理服务统计
+    if (data.cleanup) {
+        document.getElementById('cleanup-status').textContent = data.cleanup.service_running ? '运行中' : '已停止';
+        document.getElementById('cleanup-interval').textContent = data.cleanup.cleanup_interval + '秒';
+    }
+}
+
+async function forceCleanup() {
+    if (!confirm('确定要执行强制清理吗？这将停止所有CTF容器。')) {
+        return;
+    }
+    
+    try {
+        showLoading('执行强制清理中...');
+        
+        // 这里需要添加强制清理的API端点
+        showNotification('强制清理功能待实现', 'info');
+        
+    } catch (error) {
+        showNotification('强制清理失败', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+</script>
+{% endblock %}
